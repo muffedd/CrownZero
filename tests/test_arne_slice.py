@@ -46,3 +46,36 @@ def test_benchmark():
         bm.summarize([])
     rows = bm.run({"v1": 1}, {"random": 2}, lambda a, o, seed: rs[seed % 2], episodes=4)
     assert rows[0]["episodes"] == 4
+
+
+def test_people_and_no_placeholder():
+    assert recording_sheet.PEOPLE == ["Sutharshan", "Navin", "Barath", "Bowsick", "Yazhini"]
+    assert "musketeer_alt_ice_wizard" not in archetypes.OPPONENT_CARDS_UNVERIFIED
+
+
+class _FakeEnv:
+    """Same surface as sim.env_wrapper.ClashEnv: reset(seed)->(obs,info), step(action)->5-tuple, info keys."""
+    def __init__(self, opponent=None):
+        self.opponent, self.t = opponent, 0
+        self.obs = {"global_vector": np.zeros(20, np.float32)}
+
+    def reset(self, seed=None):
+        self.t = 0
+        return self.obs, {}
+
+    def step(self, action):
+        self.t += 1
+        self.obs = {"global_vector": np.array([1.0] + [0] * 19, np.float32)}
+        over = self.t >= 3
+        return self.obs, 0.0, over, False, {"outcome": 1.0 if over else 0.0, "crowns": [2, 1]}
+
+
+class _Wait:
+    def act(self, obs):
+        return {"action_card_slot": 0, "action_zone_xy": [0, 0]}
+
+
+def test_sim_wiring_with_fake_env():
+    r = bm.play_episode_sim(_Wait(), None, 0, env_factory=_FakeEnv)
+    assert r.won and (r.own_crowns, r.enemy_crowns) == (2, 1)
+    assert r.elixir_wasted == 2 and r.elixir_total == 3

@@ -27,7 +27,7 @@ OPPONENT_CARDS_UNVERIFIED: dict[str, tuple[int, str, bool]] = {
     "skeletons": (1, "swarm", False),
     "wizard": (5, "ranged_dps", False),
     "witch": (5, "ranged_dps", False),
-    "musketeer_alt_ice_wizard": (3, "ranged_dps", False),
+    "ice_wizard": (3, "ranged_dps", False),
     "cannon": (3, "building_or_spawner", False),
     "tesla": (4, "building_or_spawner", False),
     "inferno_tower": (5, "building_or_spawner", False),

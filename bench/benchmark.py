@@ -45,6 +45,32 @@ def run(agents: dict[str, object], opponents: dict[str, object],
     return rows
 
 
+def play_episode_sim(agent, opponent, seed: int, env_factory=None, max_steps: int = 2000) -> EpisodeResult:
+    """One episode on sim.env_wrapper.ClashEnv (feature/navin-slice).
+
+    agent.act(obs) -> {"action_card_slot": 0-4, "action_zone_xy": [row, col]}; opponent.act(obs) likewise
+    (None = always waits). Elixir leak here = fraction of 2 Hz decision steps spent at the 10-elixir cap
+    (global_vector[0] >= 1.0); the env does not expose exact wasted elixir. Raises if the match does not end.
+    """
+    if env_factory is None:
+        from sim.env_wrapper import ClashEnv  # needs royalesim installed; imported lazily
+        env_factory = ClashEnv
+    env = env_factory(opponent)
+    obs, _ = env.reset(seed=seed)
+    capped = steps = 0
+    info: dict = {}
+    for _ in range(max_steps):
+        capped += bool(obs["global_vector"][0] >= 1.0)
+        steps += 1
+        obs, _, over, truncated, info = env.step(agent.act(obs))
+        if over or truncated:
+            break
+    else:
+        raise RuntimeError("episode did not finish")
+    own, enemy = info["crowns"]
+    return EpisodeResult(info["outcome"] > 0, int(own), int(enemy), float(capped), float(steps))
+
+
 FIELDS = ["agent", "opponent", "episodes", "win_rate", "avg_crown_margin", "elixir_leak_rate"]
 
 

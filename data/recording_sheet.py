@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 import csv
 
-PEOPLE = ["Naveen", "Bharat", "Bausic", "Sutharshan", "Arne"]
+PEOPLE = ["Sutharshan", "Navin", "Barath", "Bowsick", "Yazhini"]
 COLUMNS = ["match_id", "recorder", "start_time_ist", "mode", "opponent_deck_note", "duration_s",
            "result", "taps_logged", "frames_logged", "clean_y_n", "reject_reason", "notes"]
 
