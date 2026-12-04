@@ -48,6 +48,13 @@ def diagnostics(slots: np.ndarray) -> dict:
     }
 
 
+def sample_weights(slots: np.ndarray) -> np.ndarray:
+    """Per-step balanced sampling weights (inverse class frequency, mean 1.0) for a WeightedRandomSampler."""
+    d = diagnostics(slots)
+    w = np.asarray(d["class_weights"])[slots]
+    return (w / w.mean()).astype(np.float64)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", required=True)
